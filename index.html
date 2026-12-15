@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family health records</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F6B5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F2F7F5;--surface:#fff;--text:#16302B;--muted:#587069;--line:#D4E2DD;--primary:#0F6B5C;--on-primary:#fff;--soft:#DDF0EA;--blood:#B3261E;--blood-bg:#FBE4E1;--warn:#B3261E;--hl:#FFE566;--serif:'Source Serif 4',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0E1917;--surface:#16241F;--text:#E2F0EC;--muted:#92AAA3;--line:#27403A;--primary:#6FD3BC;--on-primary:#0E1917;--soft:#1B3A33;--blood:#FF9C93;--blood-bg:#40201E;--warn:#FF9C93;--hl:rgba(255,229,102,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0E1917;--surface:#16241F;--text:#E2F0EC;--muted:#92AAA3;--line:#27403A;--primary:#6FD3BC;--on-primary:#0E1917;--soft:#1B3A33;--blood:#FF9C93;--blood-bg:#40201E;--warn:#FF9C93;--hl:rgba(255,229,102,.3);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}html.locked{overflow:hidden}
+*,*::before,*::after{box-sizing:inherit}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+h1,h2,p,dl,dd{margin:0}button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar-in{max-width:720px;margin:0 auto;padding:8px 16px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title{font:700 22px/1.2 var(--serif)}.wrap{max-width:720px;margin:0 auto;padding:16px 16px 72px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;color:var(--text)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}.btn.danger{color:var(--warn);border-color:var(--warn)}.btn.danger-solid{background:var(--warn);border-color:var(--warn);color:var(--paper)}
+.btn.ghost{border-color:transparent;background:transparent;padding-left:6px}.btn.sm{min-height:38px;padding:6px 13px;font-size:14px}.btn[disabled]{opacity:.6}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:0;background:transparent;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 16px}
+.stats>div{padding:12px 14px;border-right:1px solid var(--line)}.stats>div:last-child{border-right:0}
+.stats dt{font-size:13px;color:var(--muted)}.stats dd{font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}.sec h2{font:700 20px/1.2 var(--serif)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;cursor:pointer}.card:hover{border-color:var(--primary)}
+.who{display:flex;align-items:center;gap:12px}
+.av{flex:0 0 52px;height:52px;border-radius:50%;background:var(--soft);color:var(--primary);display:grid;place-items:center;font:700 20px var(--serif)}
+.nm{font:700 19px/1.2 var(--serif);overflow-wrap:anywhere}.sub{font-size:14px;color:var(--muted)}
+.blood{margin-left:auto;flex:0 0 auto;background:var(--blood-bg);color:var(--blood);font-weight:700;border-radius:999px;padding:3px 12px;font-size:15px}
+.vitals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.vitals div{background:var(--paper);border-radius:10px;padding:8px;text-align:center;font-variant-numeric:tabular-nums}
+.vitals b{display:block;font-size:16px}.vitals span{font-size:12px;color:var(--muted)}
+.doc{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.doc .ic{flex:0 0 38px;height:44px;border-radius:6px;background:var(--blood-bg);color:var(--blood);display:grid;place-items:center;font-size:11px;font-weight:700}
+.doc .tx{flex:1;min-width:0}.doc .t{font-weight:600;overflow-wrap:anywhere}.doc .s{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:36px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}.panel h3{margin:0 0 2px;font-size:13.5px;color:var(--muted);font-weight:600}.panel p{white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{text-align:center;padding:36px 12px;color:var(--muted)}.empty h2{font:700 21px var(--serif);color:var(--text);margin-bottom:6px}.empty p{margin-bottom:16px}
+.banner{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--blood-bg);color:var(--blood);font-size:14px}.banner.info{background:var(--soft);color:var(--muted)}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(5,15,12,.55);display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
+.sheet{width:100%;max-width:560px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:up .18s ease-out}
+@media (min-width:640px){.scrim{align-items:center;padding:24px}.sheet{border-radius:16px}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.sh h2{font:700 21px var(--serif)}
+.field{margin:0 0 14px}label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}.hint{font-size:13px;color:var(--muted);margin-top:4px}.err{font-size:13px;color:var(--warn);margin-top:4px;font-weight:600}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;font:inherit;font-size:16px;color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:10px}
+textarea{min-height:70px;resize:vertical}input[aria-invalid="true"]{border-color:var(--warn)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;margin-top:18px}.actions .btn{flex:1}
+.link-danger{display:block;margin:14px auto 0;background:none;border:0;color:var(--warn);font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:80;max-width:calc(100% - 32px);background:var(--text);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14.5px;font-weight:500}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header id="bar" class="bar"></header><main id="main" class="wrap"></main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+'use strict';
+/* ====== SETUP: paste your Supabase values here (see SETUP.md) ====== */
+const SUPABASE_URL='https://qlkroztylmcpxxmfbfde.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_4Mx1hdgkIQJ7GchPDsr7rg_z9_Mv_YW';
+/* =================================================================== */
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const s=String(v==null?'':v).replace(/[,\s]/g,'');return s===''?NaN:Number(s)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function fmtDate(iso){if(!iso)return '';const p=String(iso).split('-');if(p.length!==3)return iso;return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function ageOf(dob){if(!dob)return null;const p=dob.split('-'),n=new Date();let a=n.getFullYear()-+p[0];if(n.getMonth()+1<+p[1]||(n.getMonth()+1===+p[1]&&n.getDate()<+p[2]))a--;return a>=0?a:null}
+function bmi(m){const h=+m.height,w=+m.weight;return(h>0&&w>0)?Math.round(w/Math.pow(h/100,2)*10)/10:null}
+const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const BLOODS=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+const CATS=['Lab report','Prescription','Scan / imaging','Discharge summary','Vaccination','Insurance','Other'];
+const IC={back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',more:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>'};
+const bar=$('#bar'),main=$('#main');
+const sb=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const S={session:null,fam:null,people:[],docs:[],view:{name:'home'},cat:'all',loading:true};
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},3500)}
+const errMsg=e=>(e&&e.message)?e.message:'Something went wrong. Try again.';
+let sh=null;
+function open(inner,label){close();sh=document.createElement('div');sh.className='scrim';sh.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+inner+'</div>';document.body.appendChild(sh);document.documentElement.classList.add('locked');sh.addEventListener('click',e=>{if(e.target===sh)close()});return sh.firstChild}
+function close(){if(!sh)return;sh.remove();sh=null;document.documentElement.classList.remove('locked')}
+const XB='<button type="button" class="icon-btn" data-act="close" aria-label="Close">'+IC.close+'</button>';
+function confirmSheet(o){const el=open('<div class="sh"><h2>'+esc(o.title)+'</h2></div><p>'+esc(o.body)+'</p><div class="actions"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn danger-solid" id="ok">'+esc(o.action)+'</button></div>',o.title);
+ const ok=$('#ok',el);ok.addEventListener('click',async()=>{ok.disabled=true;try{await o.run();close();if(o.done)o.done()}catch(e){ok.disabled=false;toast(errMsg(e))}})}
+function setErr(f,n,m){const p=$('#e-'+n,f),i=f.elements[n];if(p){p.textContent=m||'';p.hidden=!m}if(i)i.setAttribute('aria-invalid',m?'true':'false');return !!m}
+
+/* ---------- data ---------- */
+async function loadAll(){
+ const {data:mem,error}=await sb.from('family_members').select('families(id,name,invite_code)').limit(1);
+ if(error)throw error;
+ S.fam=mem&&mem[0]?mem[0].families:null;
+ if(S.fam){const [p,d]=await Promise.all([sb.from('people').select('*').order('created_at'),sb.from('docs').select('*').order('doc_date',{ascending:false})]);
+  if(p.error)throw p.error;if(d.error)throw d.error;S.people=p.data;S.docs=d.data}
+ else{S.people=[];S.docs=[]}
+}
+async function refresh(){try{await loadAll()}catch(e){toast(errMsg(e))}render()}
+
+/* ---------- views ---------- */
+function renderBar(){
+ if(!S.session||!S.fam){bar.innerHTML='<div class="bar-in"><h1 class="title">Family health</h1>'+(S.session?'<button class="btn sm" data-act="signout">Sign out</button>':'')+'</div>';return}
+ bar.innerHTML=S.view.name==='member'?'<div class="bar-in"><button class="btn ghost" data-act="back">'+IC.back+'Family</button><button class="icon-btn" data-act="menu" aria-label="Menu">'+IC.more+'</button></div>':
+ '<div class="bar-in"><h1 class="title">Family health</h1><div style="display:flex;gap:6px;align-items:center"><button class="icon-btn" data-act="menu" aria-label="Menu">'+IC.more+'</button><button class="btn primary" data-act="new-member">Add member</button></div></div>'}
+function render(){
+ renderBar();
+ if(!sb){main.innerHTML='<div class="empty"><h2>Almost ready</h2><p>Add your Supabase URL and key at the top of this file\u2019s script (see SETUP.md), then reload.</p></div>';return}
+ if(S.loading){main.innerHTML='<p class="empty">Loading</p>';return}
+ if(!S.session)return authView();
+ if(!S.fam)return familyView();
+ if(S.view.name==='member'&&!S.people.find(m=>m.id===S.view.id))S.view={name:'home'};
+ S.view.name==='home'?homeView():memberView()}
+function authView(){
+ main.innerHTML='<form id="af" class="panel" novalidate style="margin-top:24px"><h2 class="nm" style="margin-bottom:4px">Sign in</h2><p class="sub" style="margin-bottom:14px">Use the same login on every device. Family members each create their own.</p>'+
+ '<div class="field"><label for="a-e">Email</label><input id="a-e" name="email" type="email" autocomplete="email"></div>'+
+ '<div class="field"><label for="a-p">Password</label><input id="a-p" name="password" type="password" autocomplete="current-password"><p class="hint">At least 6 characters.</p></div><p class="err" id="e-form" hidden></p>'+
+ '<div class="actions"><button type="submit" class="btn primary" data-mode="in">Sign in</button><button type="submit" class="btn" data-mode="up">Create account</button></div></form>';
+ const f=$('#af');let mode='in';f.querySelectorAll('[type=submit]').forEach(b=>b.addEventListener('click',()=>{mode=b.getAttribute('data-mode')}));
+ f.addEventListener('submit',async e=>{e.preventDefault();const em=f.elements.email.value.trim(),pw=f.elements.password.value;const er=$('#e-form',f);er.hidden=true;
+  if(!em||pw.length<6){er.textContent='Enter your email and a password of at least 6 characters.';er.hidden=false;return}
+  f.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const r=mode==='in'?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});
+  f.querySelectorAll('button').forEach(b=>b.disabled=false);
+  if(r.error){er.textContent=r.error.message;er.hidden=false;return}
+  if(mode==='up'&&!r.data.session){er.textContent='Account created. Check your email to confirm it, then sign in.';er.hidden=false}})}
+function familyView(){
+ main.innerHTML='<div class="panel" style="margin-top:20px"><h2 class="nm" style="margin-bottom:10px">Start a new family</h2><form id="cf" novalidate><div class="field"><label for="c-n">Family name</label><input id="c-n" name="name" placeholder="e.g. Sharma family"><p class="err" id="e-name" hidden></p></div><button class="btn primary" style="width:100%" type="submit">Create family</button></form></div>'+
+ '<div class="panel"><h2 class="nm" style="margin-bottom:10px">Join an existing family</h2><form id="jf" novalidate><div class="field"><label for="j-c">Invite code</label><input id="j-c" name="code" autocomplete="off" autocapitalize="none"><p class="hint">Ask a family member to share the code from their app menu.</p><p class="err" id="e-code" hidden></p></div><button class="btn" style="width:100%" type="submit">Join family</button></form></div>';
+ $('#cf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,n=f.elements.name.value.trim();if(setErr(f,'name',n?'':'Enter a name.'))return;
+  const {error}=await sb.rpc('create_family',{fam_name:n});if(error){setErr(f,'name',error.message);return}await refresh()});
+ $('#jf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,c=f.elements.code.value.trim();if(setErr(f,'code',c?'':'Enter the invite code.'))return;
+  const {error}=await sb.rpc('join_family',{code:c});if(error){setErr(f,'code',error.message);return}await refresh()})}
+function homeView(){
+ const ms=S.people,recent=S.docs.slice(0,5);
+ main.innerHTML='<dl class="stats"><div><dt>Members</dt><dd>'+ms.length+'</dd></div><div><dt>Documents</dt><dd>'+S.docs.length+'</dd></div><div><dt>Latest record</dt><dd style="font-size:15px;padding-top:5px">'+(recent[0]?fmtDate(recent[0].doc_date):'-')+'</dd></div></dl>'+
+ (ms.length?ms.map(m=>{const a=ageOf(m.dob),b=bmi(m),n=S.docs.filter(d=>d.person_id===m.id).length;
+  return '<div class="card" role="button" tabindex="0" data-act="open" data-id="'+esc(m.id)+'"><div class="who"><div class="av">'+esc(initials(m.name))+'</div><div><div class="nm">'+esc(m.name)+'</div><div class="sub">'+n+(n===1?' document':' documents')+'</div></div>'+(m.blood?'<span class="blood">'+esc(m.blood)+'</span>':'')+'</div>'+
+  '<div class="vitals"><div><b>'+(a==null?'-':a)+'</b><span>Age</span></div><div><b>'+(m.height?esc(+m.height):'-')+'</b><span>Height cm</span></div><div><b>'+(m.weight?esc(+m.weight):'-')+'</b><span>Weight kg</span></div><div><b>'+(b==null?'-':b)+'</b><span>BMI</span></div></div></div>'}).join(''):
+  '<div class="empty"><h2>Add your first family member</h2><p>Keep each person\u2019s vitals and medical PDFs in one place.</p><button class="btn primary" data-act="new-member">Add member</button></div>')+
+ (recent.length?'<div class="sec"><h2>Recent documents</h2></div>'+recent.map(d=>docRow(d,false)).join(''):'')}
+function docRow(d,del){const m=S.people.find(x=>x.id===d.person_id);
+ return '<div class="doc"><div class="ic">PDF</div><div class="tx"><div class="t">'+esc(d.title)+'</div><div class="s">'+(del?'':(m?esc(m.name)+', ':''))+esc(d.category||'')+', '+fmtDate(d.doc_date)+(d.size?', '+size(d.size):'')+'</div>'+(d.notes?'<div class="s">'+esc(d.notes)+'</div>':'')+'</div><button class="btn sm" data-act="open-doc" data-id="'+esc(d.id)+'">Open</button>'+(del?'<button class="btn sm danger" data-act="del-doc" data-id="'+esc(d.id)+'" aria-label="Delete '+esc(d.title)+'">Delete</button>':'')+'</div>'}
+function memberView(){
+ const m=S.people.find(x=>x.id===S.view.id),a=ageOf(m.dob),b=bmi(m);
+ const all=S.docs.filter(d=>d.person_id===m.id),cats=Array.from(new Set(all.map(d=>d.category).filter(Boolean)));if(S.cat!=='all'&&!cats.includes(S.cat))S.cat='all';
+ const list=all.filter(d=>S.cat==='all'||d.category===S.cat);
+ const info=[['Conditions',m.conditions],['Allergies',m.allergies],['Current medications',m.meds]].filter(x=>x[1]).map(x=>'<div class="panel"><h3>'+x[0]+'</h3><p>'+esc(x[1])+'</p></div>').join('');
+ main.innerHTML='<div class="who"><div class="av">'+esc(initials(m.name))+'</div><div><h1 class="nm" style="font-size:26px">'+esc(m.name)+'</h1><div class="sub">'+(m.dob?'Born '+fmtDate(m.dob):'')+'</div></div>'+(m.blood?'<span class="blood">'+esc(m.blood)+'</span>':'')+'</div>'+
+ '<div class="vitals" style="margin:14px 0"><div><b>'+(a==null?'-':a)+'</b><span>Age</span></div><div><b>'+(m.height?esc(+m.height):'-')+'</b><span>Height cm</span></div><div><b>'+(m.weight?esc(+m.weight):'-')+'</b><span>Weight kg</span></div><div><b>'+(b==null?'-':b)+'</b><span>BMI</span></div></div>'+info+
+ '<div class="sec"><h2>Medical documents</h2><button class="btn primary sm" data-act="new-doc">Add PDF</button></div>'+
+ (cats.length>1?'<div class="chips">'+['all'].concat(cats).map(c=>'<button class="chip" data-act="cat" data-c="'+esc(c)+'" aria-pressed="'+(S.cat===c)+'">'+(c==='all'?'All':esc(c))+'</button>').join('')+'</div>':'')+
+ (list.length?list.map(d=>docRow(d,true)).join(''):'<div class="empty"><p style="margin:0">No documents yet. Save reports from your email or Drive to your phone, then add them here.</p></div>')+
+ '<div style="display:flex;gap:10px;margin-top:26px"><button class="btn" data-act="edit-member">Edit details</button><button class="btn danger" data-act="del-member">Delete member</button></div>'}
+
+/* ---------- forms ---------- */
+function memberForm(m){const isNew=!m,d=m||{name:'',dob:'',blood:'',height:'',weight:'',conditions:'',allergies:'',meds:''};
+ const el=open('<form id="mf" novalidate><div class="sh"><h2>'+(isNew?'Add family member':'Edit details')+'</h2>'+XB+'</div>'+
+ '<div class="field"><label for="m-n">Name</label><input id="m-n" name="name" autocomplete="off" value="'+esc(d.name)+'"><p class="err" id="e-name" hidden></p></div>'+
+ '<div class="row2"><div class="field"><label for="m-d">Date of birth</label><input id="m-d" name="dob" type="date" value="'+esc(d.dob||'')+'"><p class="err" id="e-dob" hidden></p></div>'+
+ '<div class="field"><label for="m-b">Blood group</label><select id="m-b" name="blood"><option value="">Not known</option>'+BLOODS.map(b=>'<option'+(b===d.blood?' selected':'')+'>'+b+'</option>').join('')+'</select></div></div>'+
+ '<div class="row2"><div class="field"><label for="m-h">Height (cm)</label><input id="m-h" name="height" inputmode="decimal" value="'+esc(d.height==null?'':+d.height)+'"><p class="err" id="e-height" hidden></p></div>'+
+ '<div class="field"><label for="m-w">Weight (kg)</label><input id="m-w" name="weight" inputmode="decimal" value="'+esc(d.weight==null?'':+d.weight)+'"><p class="err" id="e-weight" hidden></p></div></div>'+
+ '<div class="field"><label for="m-c">Conditions (optional)</label><textarea id="m-c" name="conditions">'+esc(d.conditions)+'</textarea></div>'+
+ '<div class="field"><label for="m-a">Allergies (optional)</label><textarea id="m-a" name="allergies">'+esc(d.allergies)+'</textarea></div>'+
+ '<div class="field"><label for="m-m">Current medications (optional)</label><textarea id="m-m" name="meds">'+esc(d.meds)+'</textarea></div>'+
+ '<div class="actions"><button type="button" class="btn" data-act="close">Cancel</button><button type="submit" class="btn primary">'+(isNew?'Add member':'Save changes')+'</button></div></form>','Member');
+ const f=$('#mf',el);if(isNew)setTimeout(()=>f.elements.name.focus(),60);
+ f.addEventListener('submit',async e=>{e.preventDefault();const x=f.elements,name=x.name.value.trim(),h=num(x.height.value),w=num(x.weight.value);let bad=false;
+  bad=setErr(f,'name',name?'':'Enter the name.')||bad;bad=setErr(f,'dob',x.dob.value&&x.dob.value>today()?'Date of birth can\u2019t be in the future.':'')||bad;
+  bad=setErr(f,'height',x.height.value.trim()&&(isNaN(h)||h<30||h>260)?'Enter height in cm, e.g. 172.':'')||bad;
+  bad=setErr(f,'weight',x.weight.value.trim()&&(isNaN(w)||w<1||w>400)?'Enter weight in kg, e.g. 68.':'')||bad;
+  if(bad){const i=f.querySelector('[aria-invalid="true"]');if(i)i.focus();return}
+  const row={name,dob:x.dob.value||null,blood:x.blood.value||null,height:isNaN(h)?null:h,weight:isNaN(w)?null:w,conditions:x.conditions.value.trim(),allergies:x.allergies.value.trim(),meds:x.meds.value.trim()};
+  const b=f.querySelector('[type=submit]');b.disabled=true;
+  const r=m?await sb.from('people').update(row).eq('id',m.id).select().single():await sb.from('people').insert(Object.assign({family_id:S.fam.id},row)).select().single();
+  if(r.error){b.disabled=false;toast(errMsg(r.error));return}
+  close();toast(isNew?'Member added':'Saved');await refresh();if(isNew)S.view={name:'member',id:r.data.id},render()})}
+function docForm(m){
+ const el=open('<form id="df" novalidate><div class="sh"><h2>Add medical PDF</h2>'+XB+'</div><p class="hint" style="margin:-6px 0 12px">For '+esc(m.name)+'</p>'+
+ '<div class="field"><label for="d-f">PDF file</label><input id="d-f" name="file" type="file" accept="application/pdf,.pdf"><p class="hint">Pick a file saved on your phone, Drive or downloaded from email. Up to 25 MB.</p><p class="err" id="e-file" hidden></p></div>'+
+ '<div class="field"><label for="d-t">Title</label><input id="d-t" name="title" autocomplete="off"><p class="err" id="e-title" hidden></p></div>'+
+ '<div class="row2"><div class="field"><label for="d-c">Type</label><select id="d-c" name="category">'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select></div>'+
+ '<div class="field"><label for="d-d">Document date</label><input id="d-d" name="date" type="date" value="'+today()+'"><p class="err" id="e-date" hidden></p></div></div>'+
+ '<div class="field"><label for="d-n">Notes (optional)</label><textarea id="d-n" name="notes"></textarea></div>'+
+ '<div class="actions"><button type="button" class="btn" data-act="close">Cancel</button><button type="submit" class="btn primary">Upload</button></div></form>','Add PDF');
+ const f=$('#df',el);
+ f.elements.file.addEventListener('change',()=>{const fl=f.elements.file.files[0];if(fl&&!f.elements.title.value)f.elements.title.value=fl.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ')});
+ f.addEventListener('submit',async e=>{e.preventDefault();const x=f.elements,fl=x.file.files[0],title=x.title.value.trim();let bad=false;
+  bad=setErr(f,'file',!fl?'Choose a PDF file.':(fl.type&&fl.type!=='application/pdf')?'Only PDF files can be added.':fl.size>26214400?'That file is over 25 MB.':'')||bad;
+  bad=setErr(f,'title',title?'':'Enter a title.')||bad;bad=setErr(f,'date',x.date.value?'':'Pick the document date.')||bad;
+  if(bad){const i=f.querySelector('[aria-invalid="true"]');if(i)i.focus();return}
+  const b=f.querySelector('[type=submit]');b.disabled=true;b.textContent='Uploading\u2026';
+  const path=S.fam.id+'/'+m.id+'/'+crypto.randomUUID()+'.pdf';
+  const up=await sb.storage.from('records').upload(path,fl,{contentType:'application/pdf'});
+  if(up.error){b.disabled=false;b.textContent='Upload';toast(errMsg(up.error));return}
+  const ins=await sb.from('docs').insert({family_id:S.fam.id,person_id:m.id,title,category:x.category.value,doc_date:x.date.value,notes:x.notes.value.trim(),path,file_name:fl.name,size:fl.size});
+  if(ins.error){await sb.storage.from('records').remove([path]);b.disabled=false;b.textContent='Upload';toast(errMsg(ins.error));return}
+  close();toast('Document added');await refresh()})}
+async function openDoc(d){const w=window.open('about:blank','_blank');
+ const {data,error}=await sb.storage.from('records').createSignedUrl(d.path,300);
+ if(error){if(w)w.close();toast(errMsg(error));return}
+ if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}
+function menuSheet(){
+ const el=open('<div class="sh"><h2>'+esc(S.fam.name)+'</h2>'+XB+'</div><div class="panel"><h3>Invite code</h3><p style="font:700 22px var(--serif);letter-spacing:.04em">'+esc(S.fam.invite_code)+'</p><p class="hint">Share this code. Family members sign up in the app, choose \u201cJoin an existing family\u201d and enter it. Anyone with the code can see all records.</p></div>'+
+ '<p class="hint" style="margin-bottom:12px">Signed in as '+esc(S.session.user.email)+'</p><div class="actions"><button class="btn" id="cp">Copy code</button><button class="btn" data-act="signout">Sign out</button></div>','Menu');
+ $('#cp',el).addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.fam.invite_code);toast('Code copied')}catch(e){toast('Copy not available. Select the code and copy it.')}})}
+
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.getAttribute('data-act'),id=t.getAttribute('data-id');
+ const cur=S.view.name==='member'?S.people.find(m=>m.id===S.view.id):null;
+ if(a==='new-member')memberForm(null);else if(a==='open'){S.view={name:'member',id};S.cat='all';render();window.scrollTo(0,0)}
+ else if(a==='back'){S.view={name:'home'};render()}else if(a==='close')close();else if(a==='cat'){S.cat=t.getAttribute('data-c');render()}
+ else if(a==='menu')menuSheet();else if(a==='signout'){close();await sb.auth.signOut()}
+ else if(a==='edit-member'&&cur)memberForm(cur);else if(a==='new-doc'&&cur)docForm(cur);
+ else if(a==='open-doc'){const d=S.docs.find(x=>x.id===id);if(d)openDoc(d)}
+ else if(a==='del-doc'){const d=S.docs.find(x=>x.id===id);if(d)confirmSheet({title:'Delete this document?',body:d.title+' will be removed for everyone in the family. This can\u2019t be undone.',action:'Delete',
+  run:async()=>{const r=await sb.storage.from('records').remove([d.path]);if(r.error)throw r.error;const q=await sb.from('docs').delete().eq('id',d.id);if(q.error)throw q.error},done:async()=>{toast('Document deleted');await refresh()}})}
+ else if(a==='del-member'&&cur){const ds=S.docs.filter(d=>d.person_id===cur.id);confirmSheet({title:'Delete '+cur.name+'?',body:(ds.length?'This also deletes their '+ds.length+(ds.length===1?' document':' documents')+'. ':'')+'This can\u2019t be undone.',action:'Delete member',
+  run:async()=>{if(ds.length){const r=await sb.storage.from('records').remove(ds.map(d=>d.path));if(r.error)throw r.error}const q=await sb.from('people').delete().eq('id',cur.id);if(q.error)throw q.error},done:async()=>{toast('Member deleted');S.view={name:'home'};await refresh()}})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.hasAttribute('data-act')){e.preventDefault();e.target.click()}});
+
+async function init(){
+ render();if(!sb){S.loading=false;render();return}
+ sb.auth.onAuthStateChange(async(ev,session)=>{if(ev==='TOKEN_REFRESHED')return;S.session=session;S.loading=true;render();
+  if(session){try{await loadAll()}catch(e){toast(errMsg(e))}}else{S.fam=null;S.people=[];S.docs=[];S.view={name:'home'}}
+  S.loading=false;render()});
+ const {data}=await sb.auth.getSession();if(!data.session){S.loading=false;render()}}
+init();
+})();
+</script>
+</body>
+</html>
