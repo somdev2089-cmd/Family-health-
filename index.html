@@ -85,8 +85,8 @@ const BLOODS=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const CATS=['Lab report','Prescription','Scan / imaging','Discharge summary','Vaccination','Insurance','Other'];
 const IC={back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',more:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>'};
 const bar=$('#bar'),main=$('#main');
-const sb=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-const S={session:null,fam:null,people:[],docs:[],view:{name:'home'},cat:'all',loading:true};
+const sb=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{lock:(n,t,f)=>f()}}):null;
+const S={error:null,session:null,fam:null,people:[],docs:[],view:{name:'home'},cat:'all',loading:true};
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},3500)}
 const errMsg=e=>(e&&e.message)?e.message:'Something went wrong. Try again.';
@@ -99,7 +99,7 @@ function confirmSheet(o){const el=open('<div class="sh"><h2>'+esc(o.title)+'</h2
 function setErr(f,n,m){const p=$('#e-'+n,f),i=f.elements[n];if(p){p.textContent=m||'';p.hidden=!m}if(i)i.setAttribute('aria-invalid',m?'true':'false');return !!m}
 
 /* ---------- data ---------- */
-async function loadAll(){
+async function loadAll0(){
  const {data:mem,error}=await sb.from('family_members').select('families(id,name,invite_code)').limit(1);
  if(error)throw error;
  S.fam=mem&&mem[0]?mem[0].families:null;
@@ -107,6 +107,10 @@ async function loadAll(){
   if(p.error)throw p.error;if(d.error)throw d.error;S.people=p.data;S.docs=d.data}
  else{S.people=[];S.docs=[]}
 }
+function loadAll(){return Promise.race([loadAll0(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('Timed out reaching the database. Check your connection and try again.')),15000))])}
+async function loadSafely(){S.loading=true;S.error=null;render();try{await loadAll()}catch(e){S.error=errMsg(e)}S.loading=false;render()}
+window.addEventListener('error',e=>{S.error='Error: '+(e&&e.message?e.message:'unknown');S.loading=false;try{render()}catch(x){}});
+window.addEventListener('unhandledrejection',e=>{S.error='Error: '+((e&&e.reason&&e.reason.message)||'unknown');S.loading=false;try{render()}catch(x){}});
 async function refresh(){try{await loadAll()}catch(e){toast(errMsg(e))}render()}
 
 /* ---------- views ---------- */
@@ -117,6 +121,7 @@ function renderBar(){
 function render(){
  renderBar();
  if(!sb){main.innerHTML='<div class="empty"><h2>Almost ready</h2><p>Add your Supabase URL and key at the top of this file\u2019s script (see SETUP.md), then reload.</p></div>';return}
+ if(S.error){main.innerHTML='<div class="empty"><h2>Something went wrong</h2><p>'+esc(S.error)+'</p><div class="actions" style="max-width:320px;margin:0 auto"><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div></div>';return}
  if(S.loading){main.innerHTML='<p class="empty">Loading</p>';return}
  if(!S.session)return authView();
  if(!S.fam)return familyView();
@@ -221,7 +226,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  const cur=S.view.name==='member'?S.people.find(m=>m.id===S.view.id):null;
  if(a==='new-member')memberForm(null);else if(a==='open'){S.view={name:'member',id};S.cat='all';render();window.scrollTo(0,0)}
  else if(a==='back'){S.view={name:'home'};render()}else if(a==='close')close();else if(a==='cat'){S.cat=t.getAttribute('data-c');render()}
- else if(a==='menu')menuSheet();else if(a==='signout'){close();await sb.auth.signOut()}
+ else if(a==='retry')loadSafely();else if(a==='menu')menuSheet();else if(a==='signout'){close();await sb.auth.signOut()}
  else if(a==='edit-member'&&cur)memberForm(cur);else if(a==='new-doc'&&cur)docForm(cur);
  else if(a==='open-doc'){const d=S.docs.find(x=>x.id===id);if(d)openDoc(d)}
  else if(a==='del-doc'){const d=S.docs.find(x=>x.id===id);if(d)confirmSheet({title:'Delete this document?',body:d.title+' will be removed for everyone in the family. This can\u2019t be undone.',action:'Delete',
@@ -232,9 +237,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if((e.key===
 
 async function init(){
  render();if(!sb){S.loading=false;render();return}
- sb.auth.onAuthStateChange(async(ev,session)=>{if(ev==='TOKEN_REFRESHED')return;S.session=session;S.loading=true;render();
-  if(session){try{await loadAll()}catch(e){toast(errMsg(e))}}else{S.fam=null;S.people=[];S.docs=[];S.view={name:'home'}}
-  S.loading=false;render()});
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='TOKEN_REFRESHED')return;S.session=session;S.loading=true;render();
+  setTimeout(()=>{if(session)loadSafely();else{S.fam=null;S.people=[];S.docs=[];S.view={name:'home'};S.loading=false;render()}},0)});
  const {data}=await sb.auth.getSession();if(!data.session){S.loading=false;render()}}
 init();
 })();
